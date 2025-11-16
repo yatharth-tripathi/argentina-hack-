@@ -37,10 +37,30 @@ export default function TransactionPage({ params }: { params: { hash: string } }
 
   if (error || !tx) {
     return (
-      <div className="bg-red-50 border border-red-200 rounded-lg p-6 text-red-600">
+      <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6 text-red-600 dark:text-red-400">
         <h2 className="text-xl font-bold mb-2">Transaction Not Found</h2>
-        <p>Could not find transaction with hash {hash}. Please check the hash and try again.</p>
-        <Link href="/" className="inline-flex items-center gap-2 mt-4 text-blue-600 hover:underline">
+        <p className="mb-4">Could not find transaction with hash {hash}.</p>
+
+        <div className="bg-white dark:bg-gray-800 border border-red-200 dark:border-red-800 rounded-lg p-4 mb-4">
+          <h3 className="font-semibold mb-2 text-gray-900 dark:text-gray-100">Possible reasons:</h3>
+          <ul className="list-disc list-inside space-y-1 text-sm text-gray-700 dark:text-gray-300">
+            <li>Transaction hash is incorrect or incomplete</li>
+            <li>Transaction is on a different network (try switching Mainnet/Testnet in the header)</li>
+            <li>Transaction is very recent and not yet indexed</li>
+            <li>RPC connection issue - try refreshing the page</li>
+          </ul>
+        </div>
+
+        <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 mb-4">
+          <h3 className="font-semibold mb-2 text-blue-900 dark:text-blue-100">Tips:</h3>
+          <ul className="list-disc list-inside space-y-1 text-sm text-blue-800 dark:text-blue-200">
+            <li>Transaction hashes are 66 characters long (0x + 64 hex characters)</li>
+            <li>Make sure you're on the correct network</li>
+            <li>Try searching for a recent transaction from the home page</li>
+          </ul>
+        </div>
+
+        <Link href="/" className="inline-flex items-center gap-2 mt-2 text-blue-600 dark:text-blue-400 hover:underline">
           <ArrowLeft className="w-4 h-4" />
           Back to Home
         </Link>

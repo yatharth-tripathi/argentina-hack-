@@ -45,6 +45,11 @@ credentials.json
 # DOCUMENTATION (as per user request)
 # ============================================
 # Do not push README and documentation
+README.md
+*.md
+
+# Claude Code folder
+.claude/
 
 SUBMISSION_GUIDE.md
 QUICK_COMMANDS.md

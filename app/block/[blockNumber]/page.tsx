@@ -13,7 +13,7 @@ export default function BlockPage({ params }: { params: { blockNumber: string } 
 
   const { data: block, isLoading, error } = useQuery({
     queryKey: ['block', blockNumber],
-    queryFn: () => getBlockByNumber(blockNumber),
+    queryFn: () => getBlockByNumber(parseInt(blockNumber)),
     staleTime: 0,
     gcTime: 0,
   });

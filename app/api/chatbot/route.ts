@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import axios from 'axios';
+import OpenAI from 'openai';
 import { getLatestBlockNumber, getGasPrice, getChainId } from '@/lib/lavaRpc';
 import { getHyperliquidTokenPrice, getLavaNetworkTokenPrice, getSocialMediaData } from '@/lib/utils';
 
@@ -87,49 +87,56 @@ export async function POST(request: NextRequest) {
       socialData = 'Unable to fetch social media data.';
     }
 
-    // Gemini API configuration with the correct endpoint
-    const API_KEY = 'AIzaSyBHdAw49BZOONfnG9gAnets_0aTsUQ2Hg8';
-    const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${API_KEY}`;
-
-    // Enhanced context for the blockchain explorer with live data
-    const context = `
-      You are an AI assistant for Hyperliquid Explorer, a blockchain explorer for the Hyperliquid network powered by Lava Network's high-performance RPC infrastructure.
-      
-      About Hyperliquid:
-      Hyperliquid is a high-performance decentralized exchange (DEX) built on the Hyperliquid network. It offers zero-fees, low-latency trading with a focus on professional traders and market makers.
-      
-      About Lava Network:
-      Lava Network provides high-performance RPC infrastructure that powers the Hyperliquid Explorer. Lava aggregates data providers and directs RPC traffic based on speed and reliability, offering ultra-reliable service for blockchain applications.
-      
-      ${liveData}
-      
-      ${marketData}
-      
-      ${socialData}
-      
-      Use the live blockchain, market, and social media data when relevant to answer questions.
-      Keep responses concise, accurate, and focused on blockchain topics.
-      If asked about general topics outside blockchain, politely redirect to blockchain-related queries.
-      
-      User Query: ${message}
-    `;
-
-    // Prepare the request to Gemini API
-    const response = await axios.post(API_URL, {
-      contents: [{
-        parts: [{
-          text: context
-        }]
-      }]
-    }, {
-      headers: {
-        'Content-Type': 'application/json',
-        'X-goog-api-key': API_KEY
-      }
+    // OpenAI API configuration
+    const openai = new OpenAI({
+      apiKey: process.env.OPENAI_API_KEY,
     });
 
-    // Extract the response from Gemini
-    const aiResponse = response.data.candidates[0].content.parts[0].text;
+    // Enhanced system context for the blockchain explorer with live data
+    const systemContext = `
+      You are an AI assistant for Hyperliquid Explorer, a blockchain explorer for the Hyperliquid network powered by Lava Network's high-performance RPC infrastructure.
+
+      About Hyperliquid:
+      Hyperliquid is a high-performance decentralized exchange (DEX) built on the Hyperliquid network. It offers zero-fees, low-latency trading with a focus on professional traders and market makers. The platform features perpetual futures trading, spot trading, and a native order book. Key features include:
+      - Zero gas fees for trading
+      - Sub-second trade execution
+      - Deep liquidity and low slippage
+      - Professional-grade trading tools
+      - Native token: HYPE
+
+      About Lava Network:
+      Lava Network is a modular data access layer that provides high-performance RPC infrastructure. It powers the Hyperliquid Explorer by aggregating data providers and routing RPC traffic based on speed and reliability. Key features include:
+      - Multi-chain RPC infrastructure
+      - High availability and reliability
+      - Performance-based routing
+      - Decentralized data access
+      - Native token: LAVA
+
+      ${liveData}
+
+      ${marketData}
+
+      ${socialData}
+
+      Use the live blockchain, market, and social media data when relevant to answer questions.
+      Keep responses concise, helpful, and accurate.
+      Focus on blockchain topics related to Hyperliquid, Lava Network, DeFi, and crypto trading.
+      If asked about general topics outside blockchain, politely redirect to blockchain-related queries.
+    `;
+
+    // Make the OpenAI API call
+    const completion = await openai.chat.completions.create({
+      model: 'gpt-4o-mini',
+      messages: [
+        { role: 'system', content: systemContext },
+        { role: 'user', content: message }
+      ],
+      temperature: 0.7,
+      max_tokens: 500,
+    });
+
+    // Extract the response from OpenAI
+    const aiResponse = completion.choices[0].message.content || 'Sorry, I could not generate a response.';
 
     return NextResponse.json({ response: aiResponse });
   } catch (error: any) {

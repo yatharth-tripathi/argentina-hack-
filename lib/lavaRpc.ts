@@ -1,7 +1,11 @@
 import axios from 'axios';
 
 // Dynamic RPC URL that can be updated based on network selection
-let currentRpcUrl = process.env.NEXT_PUBLIC_LAVA_RPC_URL || '';
+// On server-side (API routes), use LAVA_RPC_URL
+// On client-side, use NEXT_PUBLIC_LAVA_RPC_URL
+let currentRpcUrl = typeof window === 'undefined'
+  ? (process.env.LAVA_RPC_URL || process.env.NEXT_PUBLIC_LAVA_RPC_URL || '')
+  : (process.env.NEXT_PUBLIC_LAVA_RPC_URL || '');
 
 export function setRpcUrl(url: string) {
   currentRpcUrl = url;
@@ -11,6 +15,10 @@ export function getRpcUrl() {
   // Check if browser and if window has updated URL
   if (typeof window !== 'undefined' && (window as any).NEXT_PUBLIC_LAVA_RPC_URL) {
     return (window as any).NEXT_PUBLIC_LAVA_RPC_URL;
+  }
+  // On server-side, prioritize server env var
+  if (typeof window === 'undefined' && process.env.LAVA_RPC_URL) {
+    return process.env.LAVA_RPC_URL;
   }
   return currentRpcUrl;
 }
